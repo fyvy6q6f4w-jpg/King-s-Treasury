@@ -1,24 +1,32 @@
 <template>
-  <div class="modal-overlay" :class="{ active: visible }" @click.self="closeModal">
-    <div class="modal-content">
+  <!-- 遮罩层，点击遮罩关闭弹窗 -->
+  <div class="modal-mask" v-if="visible" @click.self="closeModal">
+    <!-- 弹窗主体容器 -->
+    <div class="modal-box">
+      <!-- 弹窗头部：具名插槽header -->
       <div class="modal-header">
-        <slot name="header"></slot>
-        <button class="modal-close-btn" @click="closeModal">✕</button>
+        <slot name="header">
+          <span>提示</span>
+        </slot>
       </div>
+      <!-- 弹窗内容区：默认插槽 -->
       <div class="modal-body">
         <slot></slot>
       </div>
+      <!-- 弹窗底部：具名插槽footer -->
       <div class="modal-footer">
-        <slot name="footer"></slot>
+        <slot name="footer">
+          <button class="btn-primary" @click="closeModal">确定</button>
+        </slot>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-/* eslint-disable vue/multi-word-component-names */
 export default {
   name: "Modal",
+  // 接收父组件传的显示状态
   props: {
     visible: {
       type: Boolean,
@@ -26,59 +34,76 @@ export default {
     }
   },
   methods: {
+    // 关闭弹窗：通过 .sync 修饰符同步给父组件
     closeModal() {
-      this.$emit("update:visible", false)
+      this.$emit('update:visible', false)
     }
   }
 }
 </script>
 
 <style scoped>
-.modal-overlay {
+/* 全屏遮罩层，半透明黑色背景 */
+.modal-mask {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
+  width: 100%;
+  height: 100%;
   background: rgba(0, 0, 0, 0.5);
-  display: none;
+  display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 999;
+  z-index: 9999;
 }
-.modal-overlay.active {
-  display: flex;
-}
-.modal-content {
+/* 弹窗主体白色卡片 */
+.modal-box {
+  background: var(--modal-bg, #fff);
   border-radius: 12px;
-  min-width: 400px;
-  max-width: 90%;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  background: var(--modal-bg);
-  color: var(--text-color);
+  min-width: 360px;
+  max-width: 500px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  animation: modalFadeIn 0.25s ease;
 }
+/* 弹窗弹出动画 */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* 头部样式 */
 .modal-header {
-  padding: 16px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--border-color);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color, #eee);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text-color, #333);
 }
+/* 内容区样式 */
 .modal-body {
-  padding: 24px;
+  padding: 24px 20px;
+  color: var(--text-color, #333);
+  line-height: 1.6;
 }
+/* 底部操作区 */
 .modal-footer {
-  padding: 16px 24px;
-  border-top: 1px solid var(--border-color);
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color, #eee);
+  text-align: right;
 }
-.modal-close-btn {
+/* 弹窗内按钮样式 */
+.btn-primary {
+  padding: 6px 20px;
+  background: #409eff;
+  color: #fff;
   border: none;
-  background: none;
-  font-size: 20px;
+  border-radius: 6px;
   cursor: pointer;
-  color: var(--text-color);
 }
 </style>

@@ -4,19 +4,9 @@
     <!-- 页面顶部头部区域 -->
     <header class="app-header">
       <!-- 页面大标题 -->
-      <h1>📘我的博客管理</h1>
-      <!-- 头部右侧操作区：搜索框+主题切换开关 -->
+      <h1>📘todolist</h1>
+      <!-- 头部右侧操作区：主题切换开关 -->
       <div class="header-actions">
-        <!-- 全局搜索输入框
-            v-model：双向绑定全局搜索关键词globalSearch
-            @keyup.enter：按下回车键触发全局搜索方法
-        -->
-        <input 
-          type="text" 
-          placeholder="全局搜索"
-          v-model="globalSearch"
-          @keyup.enter="handleGlobalSearch"
-        />
         <!-- 暗黑/亮色主题切换开关容器 -->
         <label class="theme-switch">
           <span>🌙</span>
@@ -197,7 +187,7 @@
     <Modal :visible.sync="modalShow">
       <!-- 弹窗头部具名插槽 -->
       <template #header>系统提示</template>
-      <p>这是具名插槽 + .sync 双向控制弹窗</p>
+      <p>主题切换成功！</p>
       <!-- 弹窗底部具名插槽 -->
       <template #footer>
         <button class="btn-secondary" @click="modalShow = false">关闭</button>
@@ -222,8 +212,6 @@ export default {
     return {
       // 主题开关标记：false=亮色，true=暗黑
       isDark: false,
-      // 顶部全局搜索输入内容
-      globalSearch: "",
       // 当前激活菜单标识，控制页面切换
       currentTab: "postList",
       // 文章列表本地搜索关键词
@@ -260,14 +248,14 @@ export default {
   },
   // 计算属性：依赖数据变化自动重新计算，缓存结果
   computed: {
-    // 任务4：根据searchKey过滤文章列表，用于表格渲染
+    // 根据searchKey过滤文章列表，用于表格渲染
     filterPosts() {
       // 无搜索关键词直接返回全部文章
       if (!this.searchKey) return this.posts
       // 过滤标题包含关键词的文章
       return this.posts.filter(item => item.title.includes(this.searchKey))
     },
-    // 任务8：实时统计文本域内容字符长度
+    // 实时统计文本域内容字符长度
     wordCount() {
       return this.form.content.length
     }
@@ -300,10 +288,6 @@ export default {
     // 切换明暗主题时触发弹窗提示
     changeTheme() {
       this.modalShow = true
-    },
-    // 全局搜索回车触发方法，弹出搜索内容
-    handleGlobalSearch() {
-      alert("全局搜索：" + this.globalSearch)
     },
     // 表单提交：新增文章 / 编辑文章共用逻辑
     submitPost() {
@@ -407,15 +391,6 @@ body {
   display: flex;
   align-items: center;
   gap: 20px;
-}
-/* 头部输入框统一样式，使用主题变量配色 */
-.header-actions input[type="text"] {
-  padding: 8px 14px;
-  border-radius: 6px;
-  width: 220px;
-  border: 1px solid var(--border-color);
-  background: var(--modal-bg);
-  color: var(--text-color);
 }
 /* 主题开关外层容器，禁止文字选中 */
 .theme-switch {
